@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Laser Map Builder</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="layout">
+      <section class="controls">
+        <h1>Laser Map Builder</h1>
+        <p class="subtitle">Create layered SVG map files for laser cutting and engraving.</p>
+
+        <div class="field-row">
+          <label for="location-input">Location</label>
+          <div class="input-group">
+            <input id="location-input" type="text" placeholder="Enter city, postcode or address" />
+            <button id="load-location" type="button">Load location</button>
+          </div>
+          <p id="location-status" class="status">No location selected.</p>
+        </div>
+
+        <div class="field-row">
+          <div class="heading-row">
+            <h2>Layers</h2>
+            <button id="add-layer" type="button">Add layer</button>
+          </div>
+          <div id="layers"></div>
+        </div>
+
+        <div class="field-row actions">
+          <button id="download-svg" type="button">Download SVG</button>
+        </div>
+      </section>
+
+      <section class="preview-panel">
+        <h2>Live preview</h2>
+        <p id="preview-location">Location: Not set</p>
+        <svg id="preview" viewBox="0 0 800 800" role="img" aria-label="Map preview"></svg>
+      </section>
+    </main>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>
