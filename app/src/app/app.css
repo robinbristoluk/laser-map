@@ -1,10 +1,8 @@
-:root {
-  color-scheme: light dark;
+:host {
+  color-scheme: dark;
   font-family: Inter, Arial, sans-serif;
-}
-
-body {
-  margin: 0;
+  display: block;
+  min-height: 100vh;
   background: #0b1220;
   color: #f8fafc;
 }
@@ -86,4 +84,15 @@ button {
   border: 1px solid #334155;
   border-radius: 0.65rem;
   background: #020617;
+}
+
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .controls {
+    border-right: 0;
+    border-bottom: 1px solid #334155;
+  }
 }

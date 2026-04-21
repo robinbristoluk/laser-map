@@ -1,13 +1,13 @@
 # laser-map
 
-Simple browser app for creating layered laser-map SVG previews.
+Angular 21 application for building layered laser-cut map SVG files.
 
 ## Run locally
 
-From the repository root:
-
 ```bash
-python3 -m http.server 4173
+cd app
+npm install
+npm start
 ```
 
-Open `http://127.0.0.1:4173/index.html`.
+Then open `http://localhost:4200`.
