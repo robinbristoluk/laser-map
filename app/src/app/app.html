@@ -43,18 +43,33 @@
 
           <fieldset>
             <legend>Features</legend>
-            <div class="feature-grid">
-              @for (feature of featureKeys; track feature) {
-                <label>
-                  <input
-                    type="checkbox"
-                    [checked]="layer.features[feature]"
-                    (change)="toggleFeature(layer, feature, $any($event.target).checked)"
-                  />
-                  {{ featureLabels[feature] }}
-                </label>
-              }
-            </div>
+            @for (group of featureGroups; track group.key) {
+              <fieldset class="feature-group">
+                <legend>
+                  <label class="group-toggle">
+                    <input
+                      type="checkbox"
+                      [checked]="groupToggleState(layer, group) === 'all'"
+                      [indeterminate]="groupToggleState(layer, group) === 'partial'"
+                      (change)="toggleGroup(layer, group, $any($event.target).checked)"
+                    />
+                    {{ group.label }}
+                  </label>
+                </legend>
+                <div class="feature-grid">
+                  @for (feature of group.features; track feature.key) {
+                    <label>
+                      <input
+                        type="checkbox"
+                        [checked]="layer.features[feature.key]"
+                        (change)="toggleFeature(layer, feature.key, $any($event.target).checked)"
+                      />
+                      {{ feature.label }}
+                    </label>
+                  }
+                </div>
+              </fieldset>
+            }
           </fieldset>
         </article>
       }
@@ -73,16 +88,18 @@
 
       @for (layer of layers; track layer.id; let layerIndex = $index) {
         <g [attr.data-layer]="layer.name">
-          @for (feature of featureKeys; track feature) {
-            @if (layer.features[feature]) {
-              <path
-                [attr.d]="featureStyles[feature].path"
-                [attr.fill]="featureFill(layer, feature, layerIndex)"
-                [attr.stroke]="layerColor(layerIndex)"
-                [attr.stroke-width]="featureStrokeWidth(feature)"
-                [attr.stroke-linecap]="isLineFeature(feature) ? 'round' : null"
-                [attr.opacity]="isLineFeature(feature) ? 0.9 : 0.7"
-              />
+          @for (group of featureGroups; track group.key) {
+            @for (feature of group.features; track feature.key) {
+              @if (layer.features[feature.key]) {
+                <path
+                  [attr.d]="feature.path"
+                  [attr.fill]="featureFill(layer, feature, layerIndex)"
+                  [attr.stroke]="layerColor(layerIndex)"
+                  [attr.stroke-width]="featureStrokeWidth(feature)"
+                  [attr.stroke-linecap]="feature.kind === 'line' ? 'round' : null"
+                  [attr.opacity]="feature.kind === 'line' ? 0.9 : 0.7"
+                />
+              }
             }
           }
         </g>
