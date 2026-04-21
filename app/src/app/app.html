@@ -1,0 +1,109 @@
+<main class="layout">
+  <section class="controls">
+    <h1>{{ title }}</h1>
+    <p class="subtitle">Create layered SVG map files for laser cutting and engraving.</p>
+
+    <div class="field-row">
+      <label for="location-input">Location</label>
+      <div class="input-group">
+        <input id="location-input" type="text" placeholder="Enter city, postcode or address" [(ngModel)]="locationInput" />
+        <button type="button" (click)="setLocation()">Load location</button>
+      </div>
+      <p class="status">{{ locationStatus }}</p>
+    </div>
+
+    <div class="field-row">
+      <div class="heading-row">
+        <h2>Layers</h2>
+        <button type="button" (click)="addLayer()">Add layer</button>
+      </div>
+
+      @if (layers.length === 0) {
+        <p class="status">No layers yet. Add a layer to get started.</p>
+      }
+
+      @for (layer of layers; track layer.id; let layerIndex = $index) {
+        <article class="layer-card">
+          <div class="heading-row">
+            <input type="text" aria-label="Layer name" [(ngModel)]="layer.name" [ngModelOptions]="{ standalone: true }" />
+            <button type="button" (click)="removeLayer(layer.id)">Remove</button>
+          </div>
+
+          <fieldset>
+            <legend>Style</legend>
+            <label>
+              <input type="radio" [name]="'mode-' + layer.id" value="outline" [(ngModel)]="layer.mode" [ngModelOptions]="{ standalone: true }" />
+              Outline
+            </label>
+            <label>
+              <input type="radio" [name]="'mode-' + layer.id" value="fill" [(ngModel)]="layer.mode" [ngModelOptions]="{ standalone: true }" />
+              Fill
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Features</legend>
+            @for (group of featureGroups; track group.key) {
+              <fieldset class="feature-group">
+                <legend>
+                  <label class="group-toggle">
+                    <input
+                      type="checkbox"
+                      [checked]="groupToggleState(layer, group) === 'all'"
+                      [indeterminate]="groupToggleState(layer, group) === 'partial'"
+                      (change)="toggleGroup(layer, group, $any($event.target).checked)"
+                    />
+                    {{ group.label }}
+                  </label>
+                </legend>
+                <div class="feature-grid">
+                  @for (feature of group.features; track feature.key) {
+                    <label>
+                      <input
+                        type="checkbox"
+                        [checked]="layer.features[feature.key]"
+                        (change)="toggleFeature(layer, feature.key, $any($event.target).checked)"
+                      />
+                      {{ feature.label }}
+                    </label>
+                  }
+                </div>
+              </fieldset>
+            }
+          </fieldset>
+        </article>
+      }
+    </div>
+
+    <div class="field-row actions">
+      <button type="button" (click)="downloadSvg()">Download SVG</button>
+    </div>
+  </section>
+
+  <section class="preview-panel">
+    <h2>Live preview</h2>
+    <p>{{ locationSummary }}</p>
+    <svg #previewSvg id="preview" viewBox="0 0 800 800" role="img" aria-label="Map preview">
+      <rect x="0" y="0" width="800" height="800" fill="#111827" />
+
+      @for (layer of layers; track layer.id; let layerIndex = $index) {
+        <g [attr.data-layer]="layer.name">
+          @for (group of featureGroups; track group.key) {
+            @for (feature of group.features; track feature.key) {
+              @if (layer.features[feature.key]) {
+                <path
+                  [attr.d]="feature.path"
+                  [attr.fill]="featureFill(layer, feature, layerIndex)"
+                  [attr.stroke]="layerColor(layerIndex)"
+                  [attr.stroke-width]="featureStrokeWidth(feature)"
+                  [attr.stroke-linecap]="feature.kind === 'line' ? 'round' : null"
+                  [attr.opacity]="feature.kind === 'line' ? 0.9 : 0.7"
+                />
+              }
+            }
+          }
+        </g>
+      }
+    </svg>
+  </section>
+</main>
